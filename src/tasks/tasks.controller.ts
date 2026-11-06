@@ -7,7 +7,7 @@ import {
   ParseIntPipe,
   Post,
   Put,
-  Patch
+  Patch,
 } from '@nestjs/common';
 
 import { CreateTaskDto } from './dto/create-task.dto';
@@ -24,9 +24,7 @@ export class TasksController {
   }
 
   @Get(':id')
-  findOne(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<Task> {
+  findOne(@Param('id', ParseIntPipe) id: number): Promise<Task> {
     return this.tasksService.findOne(id);
   }
 
@@ -44,17 +42,15 @@ export class TasksController {
   }
 
   @Patch(':id')
-    patch(
-      @Param('id', ParseIntPipe) id: number,
-      @Body() dto: Partial<UpdateTaskDto>,
-    ): Promise<Task> {
+  patch(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: Partial<UpdateTaskDto>,
+  ): Promise<Task> {
     return this.tasksService.patch(id, dto);
   }
 
   @Delete(':id')
-  remove(
-    @Param('id', ParseIntPipe) id: number,
-  ): Promise<void> {
+  remove(@Param('id', ParseIntPipe) id: number): Promise<void> {
     return this.tasksService.remove(id);
   }
 }

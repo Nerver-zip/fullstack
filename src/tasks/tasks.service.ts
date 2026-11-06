@@ -1,9 +1,8 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { writeFile, readFile } from 'node:fs/promises';
+import { writeFile, readFile, mkdir } from 'node:fs/promises';
 import { CreateTaskDto } from './dto/create-task.dto';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { UpdateTaskDto } from './dto/update-task.dto';
-
 
 export interface Task {
   id: number;
@@ -16,25 +15,34 @@ export interface Task {
 
 @Injectable()
 export class TasksService {
-  private readonly filePath = join(
-    process.cwd(),
-    'data',
-    'tasks.json',
-  );
+  private readonly filePath = join(process.cwd(), 'data', 'tasks.json');
 
   private writeQueue: Promise<void> = Promise.resolve();
 
   private async readTasks(): Promise<Task[]> {
-    const content = await readFile(this.filePath, 'utf-8');
-    return JSON.parse(content) as Task[];
+    try {
+      const content = await readFile(this.filePath, 'utf-8');
+      if (!content.trim()) {
+        return [];
+      }
+      return JSON.parse(content) as Task[];
+    } catch (error: any) {
+      if (error && (error as NodeJS.ErrnoException).code === 'ENOENT') {
+        return [];
+      }
+      throw error;
+    }
   }
 
   private async saveTasks(tasks: Task[]): Promise<void> {
     const content = JSON.stringify(tasks, null, 2);
 
-    this.writeQueue = this.writeQueue.then(() =>
-      writeFile(this.filePath, content, 'utf-8'),
-    );
+    this.writeQueue = this.writeQueue
+      .catch(() => {})
+      .then(async () => {
+        await mkdir(dirname(this.filePath), { recursive: true });
+        await writeFile(this.filePath, content, 'utf-8');
+      });
 
     await this.writeQueue;
   }
@@ -58,9 +66,7 @@ export class TasksService {
     const tasks = await this.readTasks();
 
     const task: Task = {
-      id: tasks.length > 0
-        ? Math.max(...tasks.map((item) => item.id)) + 1
-        : 1,
+      id: tasks.length > 0 ? Math.max(...tasks.map((item) => item.id)) + 1 : 1,
       descricao: dto.descricao,
       inicio: dto.inicio,
       fim: dto.fim,
@@ -74,52 +80,47 @@ export class TasksService {
     return task;
   }
 
-  async update(
-  id: number,
-  dto: UpdateTaskDto,
-): Promise<Task> {
-  const tasks = await this.readTasks();
-  const index = tasks.findIndex((item) => item.id === id);
+  async update(id: number, dto: UpdateTaskDto): Promise<Task> {
+    const tasks = await this.readTasks();
+    const index = tasks.findIndex((item) => item.id === id);
 
-  if (index === -1) {
-    throw new NotFoundException('Tarefa não encontrada');
+    if (index === -1) {
+      throw new NotFoundException('Tarefa não encontrada');
+    }
+
+    tasks[index] = {
+      id,
+      descricao: dto.descricao ?? tasks[index].descricao,
+      inicio: dto.inicio ?? tasks[index].inicio,
+      fim: dto.fim ?? tasks[index].fim,
+      status: dto.status ?? tasks[index].status,
+      resultado:
+        dto.resultado !== undefined ? dto.resultado : tasks[index].resultado,
+    };
+
+    await this.saveTasks(tasks);
+
+    return tasks[index];
   }
 
-  tasks[index] = {
-    id,
-    descricao: dto.descricao,
-    inicio: dto.inicio,
-    fim: dto.fim,
-    status: dto.status,
-    resultado: dto.resultado,
-  };
+  async patch(id: number, dto: Partial<UpdateTaskDto>): Promise<Task> {
+    const tasks = await this.readTasks();
+    const index = tasks.findIndex((item) => item.id === id);
 
-  await this.saveTasks(tasks);
+    if (index === -1) {
+      throw new NotFoundException('Tarefa não encontrada');
+    }
 
-  return tasks[index];
-}
+    tasks[index] = {
+      ...tasks[index],
+      ...dto,
+      id,
+    };
 
-async patch(
-  id: number,
-  dto: Partial<UpdateTaskDto>,
-): Promise<Task> {
-  const tasks = await this.readTasks();
-  const index = tasks.findIndex((item) => item.id === id);
+    await this.saveTasks(tasks);
 
-  if (index === -1) {
-    throw new NotFoundException('Tarefa não encontrada');
+    return tasks[index];
   }
-
-  tasks[index] = {
-    ...tasks[index],
-    ...dto,
-    id,
-  };
-
-  await this.saveTasks(tasks);
-
-  return tasks[index];
-}
 
   async remove(id: number): Promise<void> {
     const tasks = await this.readTasks();
