@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Gerenciador de Tarefas e Workers</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="topo">
+        <h1>Gerenciador de Tarefas e Workers</h1>
+        <p>
+          Interface para a API NestJS disponível em
+          <code id="api-url">http://localhost:3000</code>.
+        </p>
+      </header>
+
+      <section class="card" id="tasks-section">
+        <h2>Tarefas</h2>
+
+        <form id="task-form" class="formulario">
+          <h3 id="task-form-title">Nova tarefa</h3>
+
+          <div>
+            <label for="task-descricao">Descrição</label>
+            <input
+              type="text"
+              id="task-descricao"
+              name="descricao"
+              placeholder="Digite a descrição da tarefa"
+              required
+            />
+          </div>
+
+          <div class="form-linha">
+            <div>
+              <label for="task-inicio">Início do intervalo</label>
+              <input
+                type="number"
+                id="task-inicio"
+                name="inicio"
+                value="1"
+                min="0"
+                required
+              />
+            </div>
+            <div>
+              <label for="task-fim">Fim do intervalo</label>
+              <input
+                type="number"
+                id="task-fim"
+                name="fim"
+                value="1000"
+                min="0"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="acoes">
+            <button type="submit" class="btn-primario" id="task-submit">
+              Cadastrar tarefa
+            </button>
+            <button
+              type="button"
+              class="btn-secundario oculto"
+              id="task-cancel"
+            >
+              Cancelar edição
+            </button>
+          </div>
+        </form>
+
+        <div class="lista-topo">
+          <h3>Tarefas cadastradas</h3>
+          <button type="button" class="btn-secundario" id="task-refresh">
+            Atualizar lista
+          </button>
+        </div>
+
+        <p
+          class="mensagem"
+          id="task-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <div class="tabela-wrapper" id="task-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Descrição</th>
+                <th scope="col">Intervalo</th>
+                <th scope="col">Status</th>
+                <th scope="col">Resultado</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="task-list"></tbody>
+          </table>
+        </div>
+
+        <p class="vazio oculto" id="task-empty">Nenhuma tarefa cadastrada.</p>
+      </section>
+
+      <section class="card" id="workers-section">
+        <h2>Workers</h2>
+
+        <form id="worker-form" class="formulario">
+          <h3 id="worker-form-title">Novo worker</h3>
+
+          <div class="form-linha">
+            <div>
+              <label for="worker-nome">Nome</label>
+              <input
+                type="text"
+                id="worker-nome"
+                name="nome"
+                placeholder="Digite o nome do worker"
+                required
+              />
+            </div>
+            <div>
+              <label for="worker-capacidade">Capacidade de cores</label>
+              <input
+                type="number"
+                id="worker-capacidade"
+                name="capacidadeCores"
+                value="1"
+                min="1"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="acoes">
+            <button type="submit" class="btn-primario" id="worker-submit">
+              Cadastrar worker
+            </button>
+            <button
+              type="button"
+              class="btn-secundario oculto"
+              id="worker-cancel"
+            >
+              Cancelar edição
+            </button>
+          </div>
+        </form>
+
+        <div class="lista-topo">
+          <h3>Workers cadastrados</h3>
+          <button type="button" class="btn-secundario" id="worker-refresh">
+            Atualizar lista
+          </button>
+        </div>
+
+        <p
+          class="mensagem"
+          id="worker-message"
+          role="status"
+          aria-live="polite"
+        ></p>
+
+        <div class="tabela-wrapper" id="worker-table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">ID</th>
+                <th scope="col">Nome</th>
+                <th scope="col">Cores</th>
+                <th scope="col">Status</th>
+                <th scope="col">Tarefa atual</th>
+                <th scope="col">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="worker-list"></tbody>
+          </table>
+        </div>
+
+        <p class="vazio oculto" id="worker-empty">Nenhum worker cadastrado.</p>
+      </section>
+
+      <footer class="rodape">
+        Frontend estático consumindo a API em <code>/tasks</code> e
+        <code>/workers</code>.
+      </footer>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>
